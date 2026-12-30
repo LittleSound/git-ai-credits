@@ -95,3 +95,55 @@ test('keeps a colon inside a model name', () => {
     ['local', 'some-model:latest', ['unspecified']],
   ])
 })
+
+test('keeps distinct names and jobs without counting the short pair again', () => {
+  const lines = [
+    'Assisted-by: editor:org/model:2',
+    'AI-Credit: {"role":"implementation","agent":"One","harness":"editor","model":"org/model:2"}',
+    'AI-Credit: {"role":"review","agent":"One","harness":"editor","model":"org/model:2"}',
+    'ai-credit: {"agent":"Two","role":"review","model":"org/model:2","harness":"editor"}',
+    'AI-Credit: {"role":"review","agent":"Two","harness":"editor","model":"org/model:2"}',
+    'Assisted-by: another:m3',
+  ]
+  assert.deepEqual(credits(lines.join('\n')), [
+    ['editor', 'org/model:2', ['write'], 'One'],
+    ['editor', 'org/model:2', ['review'], 'One'],
+    ['editor', 'org/model:2', ['review'], 'Two'],
+    ['another', 'm3', ['unspecified']],
+  ])
+})
+
+test('keeps partial records and exact model IDs with spaces or different case', () => {
+  assert.deepEqual(
+    credits(
+      [
+        'Assisted-by: unknown:unknown',
+        'Assisted-by: codex:unknown',
+        'AI-Credit: {"role":"unspecified","agent":null,"model":null,"harness":null}',
+        'AI-Credit: {"role":"documentation","agent":"团子","model":"Alpha 2","harness":"codex"}',
+        'AI-Credit: {"role":"orchestration","agent":"团子","model":"alpha 2","harness":"codex"}',
+      ].join('\n'),
+    ),
+    [
+      ['', '', ['unspecified'], ''],
+      ['Codex', 'Alpha 2', ['documentation'], '团子'],
+      ['Codex', 'alpha 2', ['plan'], '团子'],
+    ],
+  )
+})
+
+test('skips malformed, folded and quoted examples without losing older evidence', () => {
+  const line = 'AI-Credit: {"agent":"One","role":"review","model":"m","harness":"editor"}'
+  for (const body of [
+    line + '\n\nMore prose',
+    '~~~text\n' + line + '\n~~~',
+    line + '\n continued',
+    line.replace('"agent"', '"agent":"Other","agent"'),
+    line.replace('review', '__proto__'),
+    line.replace('One', ' '),
+    line.slice(0, -1),
+  ]) {
+    assert.deepEqual(credits(body), [])
+  }
+  assert.deepEqual(credits('Assisted-by: editor:m\nAI-Credit: {bad'), [['editor', 'm', ['unspecified']]])
+})

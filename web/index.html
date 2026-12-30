@@ -48,12 +48,18 @@
               <button id="sankey">桑基图</button><button id="ranking">提交排行</button
               ><button id="authors">所有作者</button>
             </div>
+            <select id="identity" aria-label="按 Git 作者或 Agent 分组">
+              <option value="author">按 Git 作者</option>
+              <option value="agent">按 Agent 名字</option>
+            </select>
             <select id="role" aria-label="按分工筛选">
               <option value="">所有分工</option>
               <option value="write">实现或修复</option>
               <option value="review">评审</option>
               <option value="verify">验证</option>
               <option value="design">设计</option>
+              <option value="plan">编排</option>
+              <option value="documentation">文档</option>
               <option value="pr">准备或交付 PR</option>
               <option value="message">提交文案</option>
               <option value="unspecified">分工未注明</option>
@@ -71,7 +77,7 @@
             id="search"
             type="search"
             aria-label="搜索记录"
-            placeholder="搜索作者、模型、标题或 SHA"
+            placeholder="搜索作者、Agent、模型或 SHA"
           />
         </div>
         <div class="log">
@@ -92,8 +98,13 @@
       显示名，同名可能合并，别名可能分开。共同署名单列在详情中。作者可能是机器人。
     </p>
     <p>
-      识别 Agent
+      AI-Credit 分别记录 Agent 名字、工具、模型和分工。匹配的 Assisted-by
+      摘要不会重复计数。缺少名字时保留为未注明。也识别 Agent
       小节、表格、署名、工具落款及少量中英文分工句。保留同一提交里的多组工具和模型。仅在有依据时配对。未写角色就保留为未注明。按规则识别可能遗漏或误判。
+    </p>
+    <p>
+      AI-Credit-for
+      为历史提交补录署名。原提交和补录提交都在所选历史内时，补录只算在原提交上。详情中可以查看补录来源。
     </p>
     <p>
       普通 CI 账号、只提到产品名字或只有 Assume- 的记录不计入 AI。“有 AI
@@ -101,7 +112,8 @@
       讨论、外部评审和工作日志。
     </p>
     <p>
-      桑基图中，一条参与记录对应同一提交的一组工具、模型与分工。多项分工合写时算一组。节点高度与流带宽度共用线性比例。颜色代表工具，较少见的值合并为其他。选择节点或流带可查询原始提交。
+      桑基图中，一条参与记录对应同一提交的一组
+      Agent、工具、模型与分工。多项分工合写时算一组。节点高度与流带宽度共用线性比例。颜色代表工具，较少见的值合并为其他。选择节点或流带可查询原始提交。
     </p>
     <p>
       提交排行按每个名字分别去重。分母为筛选分工和月份后有匹配声明的提交数。一条提交可以有多个名字，所以同列百分比相加可能超过
@@ -109,7 +121,8 @@
     </p>
     <p id="lineInfo"></p>
     <p id="lineMethod">
-      关联留存行按最后修改该行的主线提交分组，排除仅声明协助提交文案的记录。百分比的分母是当期所有提交在快照中留下的行。无法据此判断哪一行由
+      实现关联行只统计最后一次修改明确声明 AI
+      参与实现或修复的行。仅评审、验证、编写文案或未注明分工的提交均不计入。百分比的分母是当期所有提交在快照中留下的行。无法据此判断哪一行由
       AI 编写。日期筛选始终回看同一快照。
     </p>
   </dialog>

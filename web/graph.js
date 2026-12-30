@@ -146,6 +146,9 @@ function plot() {
     b.setAttribute('aria-pressed', String(active))
   }
   $('role').hidden = authorMode
+  $('identity').hidden = authorMode || !hasAgents
+  const byAgent = $('identity').value === 'agent'
+  axisNames[0] = byAgent ? 'Agent 名字' : 'Git 作者'
   $('chartTitle').textContent = authorMode ? 'Git 作者' : 'AI 参与记录'
   if (authorMode) {
     plotAuthors(el)
@@ -156,7 +159,9 @@ function plot() {
   el.className = rankMode ? 'rankings' : 'flow'
   el.replaceChildren()
   links = scope.flatMap((r) =>
-    r.p.filter(matches).map((p) => ({ r, p, keys: [r.a, p[0], p[1]], nodes: [] })),
+    r.p
+      .filter(matches)
+      .map((p) => ({ r, p, keys: [byAgent ? p[3] || '' : r.a, p[0], p[1]], nodes: [] })),
   )
   const total = distinct(links)
   const columns = axisNames.map((_, i) => column(i, small ? 6 : 8))
@@ -164,6 +169,10 @@ function plot() {
     parts = []
   const maxCount = d3.max(nodes, (n) => n.count) || 0
   $('summary').textContent = '· ' + total + ' 条提交 · ' + links.length + ' 条参与记录'
+  if (byAgent) {
+    const named = new Set(links.map((l) => l.p[3]).filter(Boolean))
+    $('summary').textContent += ' · ' + named.size + ' 个 Agent 名字'
+  }
   $('guide').innerHTML = rankMode
     ? '横条按<b>去重提交数</b>排序，三列共用 0–' + maxCount + ' 刻度。占比按 ' + total + ' 条提交计算。'
     : '<b>节点高度和流带宽度</b>都按参与记录数同比例绘制。一次提交可以有多条记录。'
@@ -377,6 +386,7 @@ function changeMode(rank) {
 document.addEventListener('DOMContentLoaded', () => {
   $('sankey').onclick = () => changeMode(false)
   $('ranking').onclick = () => changeMode(true)
+  $('identity').onchange = () => changeMode(rankMode)
 
   $('authors').onclick = () => {
     authorMode = true

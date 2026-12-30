@@ -156,6 +156,25 @@ Label recovered evidence separately in reports. Never rewrite shared history aut
 - **Rebase merges.** Preserve each commit's own records. Attach PR-only work once to the final rewritten commit. Verify the union across all landed commits.
 - **Mirrors and exports.** Check the destination commit after any message rewrite. If policy removes details, report the loss of coverage.
 
+## Add missing credits to published work
+
+To disclose previously omitted participation, add a trailer to a later commit on the same branch.
+Use `AI-Credit-for: <full-commit-id> <record>` with the original commit's full object ID and one Draft 1 JSON record.
+Repeat the trailer for each missing record. Replace the example ID with the actual ID.
+
+```text
+AI-Credit-for: 0123456789abcdef0123456789abcdef01234567 {"role":"review","harness":"inspector","model":"model-b","agent":"Orbit"}
+```
+
+Confirm the evidence with the contributor first. The later commit keeps its own `Assisted-by` and `AI-Credit` records separately.
+Exclude historical additions from its summary. When squashing, preserve the reviewed `AI-Credit-for` lines too.
+
+Readers must verify that the target is a strict ancestor of the reporting commit.
+Apply the record to the target only when both commits appear in the selected history.
+Retain a link to the reporting commit and mark the credit as a later disclosure.
+Deduplicate identical records. A matching short summary on the target gains detail without adding another participation.
+Preserve every existing full record. This mechanism only adds missing information. It cannot revoke a disputed claim.
+
 ## Read existing histories
 
 Use the strongest explicit evidence available. Match historical trailer keys case-insensitively. Keep its source and distinguish historical imports from reviewed records.

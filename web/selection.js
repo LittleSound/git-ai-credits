@@ -9,3 +9,12 @@ export function roleCommits(selection, role) {
   }
   return rows
 }
+
+/** A review on a change gives no evidence that the reviewer wrote its lines. */
+export function implementationLines(rows) {
+  return rows.reduce(
+    (total, row) =>
+      row.p.some((p) => p[2].includes('write') || p[2].includes('fix')) ? total + row.l : total,
+    0,
+  )
+}

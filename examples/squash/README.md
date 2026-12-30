@@ -85,5 +85,6 @@ Pass the outgoing message as the second file before merging. After merging, pass
 See the [merge procedure](../../SPEC.md#preserve-credits-through-a-squash) for the scope and revision checks.
 
 [compare.mjs](compare.mjs) compares nonempty sets of valid Draft 1 records and checks each message's summaries.
+It also compares `AI-Credit-for` records by target ID and all four fields. Verify ancestry separately.
 It ignores JSON field order, duplicate records, unrelated trailers and prose.
 It assumes you already checked field values, duplicate JSON keys, human credits and the completeness of the source list.

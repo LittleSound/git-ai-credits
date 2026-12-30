@@ -1,6 +1,6 @@
 {
   "name": "git-ai-credits",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Explore AI attribution in Git history with offline Sankey diagrams and commit rankings.",
   "type": "module",
   "bin": {

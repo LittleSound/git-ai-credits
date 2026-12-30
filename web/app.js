@@ -19,6 +19,7 @@ const roleNames = {
   verify: '验证',
   pr: 'PR 交付',
   design: '设计',
+  documentation: '文档',
   message: '提交文案',
   follow: '后续工作',
   unspecified: '分工未注明',
@@ -60,6 +61,7 @@ let scope = [],
   current = '',
   filtered = [],
   limit = 60
+const hasAgents = rows.some((r) => r.p.some((p) => p[3]))
 const buckets = d3.group(rows, (r) => r.d.slice(0, 7))
 const months = [...buckets.keys()].sort()
 const maxMonth = d3.max(buckets.values(), (group) => group.length)
@@ -102,12 +104,12 @@ for (const ym of months) {
   if (months.length <= 100) $('trend').append(button)
   $('period').add(new Option(ym + ' · ' + num(all.length) + ' 条提交', ym), 1)
 }
-if (months.length > 100) $('trend').style.display = 'none'
+if (months.length < 2 || months.length > 100) $('trend').style.display = 'none'
 function metrics() {
   const ai = scope.filter((r) => r.p.length),
     named = ai.filter((r) => r.p.some((p) => p[1])),
     lines = (rs) => rs.reduce((s, r) => s + r.l, 0)
-  const left = lines(ai.filter((r) => r.p.some((p) => !p[2].includes('message'))))
+  const left = implementationLines(ai)
   $('stats').innerHTML = [
     [meta.firstParent ? '主线提交' : '可达提交', scope.length, '', '#f0f4ff'],
     ['有 AI 声明', ai.length, percent(ai.length, scope.length), '#78f1d4'],
@@ -119,7 +121,7 @@ function metrics() {
     ],
     ['涉及多个模型', ai.filter(multi).length, '', '#ffab8c'],
     meta.blame
-      ? ['关联留存行', left, percent(left, lines(scope)), '#e7efff']
+      ? ['实现关联行', left, percent(left, lines(scope)), '#e7efff']
       : ['Git 作者', unique(scope.map((r) => r.a)), '人或账号', '#e7efff'],
   ]
     .map(
@@ -239,10 +241,11 @@ function show(r) {
     b.classList.toggle('active', b.dataset.h === current)
   const roles = r.p
     .map(
-      ([h, m, tags]) =>
+      ([h, m, tags, agent]) =>
         '<div class="role"><i class="dot" style="--t:' +
         color(h) +
         '"></i><b>' +
+        (hasAgents ? '<strong>' + esc(agent || 'Agent 未注明') + '</strong> · ' : '') +
         esc(h || '工具未注明') +
         '</b><code>' +
         esc(m || '模型未注明') +
@@ -262,6 +265,9 @@ function show(r) {
     esc(r.s) +
     '</h2>' +
     (r.c.length ? '<p>其他署名　' + esc(r.c.join(' · ')) + '</p>' : '') +
+    (r.backfills?.length
+      ? '<p>署名补录自　' + r.backfills.map((h) => url({ h })).join(' · ') + '</p>'
+      : '') +
     '<div class="roles">' +
     (roles || '<p>未识别到明确的 AI 声明。</p>') +
     '</div>' +

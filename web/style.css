@@ -311,6 +311,14 @@ pre {
 .role b {
   font-weight: 540;
 }
+.role strong {
+  color: #c2b1ff;
+  font-weight: 600;
+}
+.role b,
+.role code {
+  overflow-wrap: anywhere;
+}
 .role span {
   color: var(--mint);
   font-size: 12px;

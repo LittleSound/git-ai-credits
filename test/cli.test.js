@@ -83,3 +83,135 @@ test('explains an empty repo and rejects invalid input', (t) => {
     assert.match(result.stderr, /git-ai-credits:/)
   }
 })
+
+test('summarizes the published squash example once per agent and commit', (t) => {
+  const { git, run } = fixture(t)
+  git(
+    'commit',
+    '--allow-empty',
+    '-m',
+    'Example',
+    '-m',
+    readFileSync(new URL('../examples/squash/reviewed.txt', import.meta.url), 'utf8'),
+  )
+  const result = JSON.parse(run('--json'))
+  assert.deepEqual(result.agents, { Mochi: 1, Orbit: 1 })
+  assert.equal(result.namedAgent, 1)
+  assert.equal(result.participations, 3)
+  assert.deepEqual(result.roles, { write: 1, review: 1 })
+  assert.equal(result.multiModel, 1)
+})
+
+test('groups historical model spelling only when one exact Draft 1 ID matches', (t) => {
+  const { git, run } = fixture(t)
+  git('commit', '--allow-empty', '-m', 'Older', '-m', 'Assisted-by: editor:MyModel')
+  for (const model of ['MyModel', 'MYMODEL']) {
+    git(
+      'commit',
+      '--allow-empty',
+      '-m',
+      'New',
+      '-m',
+      'AI-Credit: ' +
+        JSON.stringify({ role: 'implementation', agent: 'Demo', harness: 'editor', model }),
+    )
+    const result = JSON.parse(run('--json'))
+    if (model === 'MyModel') assert.deepEqual(result.models, { MyModel: 2 })
+    else assert.deepEqual(result.models, { MyModel: 1, MYMODEL: 1, mymodel: 1 })
+  }
+})
+
+test('applies backfilled work only to a selected ancestor and links to the source', (t) => {
+  const { dir, git, run } = fixture(t)
+  git('commit', '--allow-empty', '-m', 'Original', '-m', 'Assisted-by: editor:m1')
+  const original = git('rev-parse', 'HEAD').trim()
+  const detail = JSON.stringify({ role: 'implementation', agent: 'One', harness: 'editor', model: 'm1' })
+  const line = 'AI-Credit-for: ' + original + ' ' + detail
+  git(
+    'commit',
+    '--allow-empty',
+    '-m',
+    'Follow-up',
+    '-m',
+    [
+      'Assisted-by: editor:m2',
+      'AI-Credit: {"role":"review","agent":"Two","harness":"editor","model":"m2"}',
+      line,
+      line,
+    ].join('\n'),
+  )
+  const followup = git('rev-parse', 'HEAD').trim()
+  git('commit', '--allow-empty', '-m', 'Duplicate', '-m', line)
+  const summary = JSON.parse(run('--json'))
+  assert.deepEqual(summary.agents, { One: 1, Two: 1 })
+  assert.deepEqual(summary.roles, { write: 1, review: 1 })
+  assert.equal(summary.backfilled, 1)
+  assert.equal(summary.disclosed, 2)
+  assert.equal(summary.participations, 2)
+  assert.equal(JSON.parse(run('--json', '--limit', '1')).disclosed, 0)
+  assert.equal(JSON.parse(run('--json', '--ref', original)).namedAgent, 0)
+  run('-o', 'result.html')
+  const html = readFileSync(join(dir, 'result.html'), 'utf8')
+  const { rows } = JSON.parse(html.match(/<script[^>]*id="data"[^>]*>([^<]+)<\/script>/)[1])
+  const target = rows.find((r) => r.h === original)
+  assert.deepEqual(target.p, [['editor', 'm1', ['write'], 'One']])
+  assert.deepEqual(target.backfills, [followup])
+  assert.ok(target.e.includes(line))
+  assert.equal(rows[0].p.length, 0)
+})
+
+test('ignores a backfill targeting a sibling branch', (t) => {
+  const { git, run } = fixture(t)
+  git('commit', '--allow-empty', '-m', 'Base')
+  git('switch', '-c', 'side')
+  git('commit', '--allow-empty', '-m', 'Sibling')
+  const target = git('rev-parse', 'HEAD').trim()
+  git('switch', 'main')
+  git(
+    'commit',
+    '--allow-empty',
+    '-m',
+    'Other',
+    '-m',
+    'AI-Credit-for: ' + target + ' {"role":"review","agent":"One","harness":"editor","model":"m"}',
+  )
+  git('merge', '--no-ff', '-m', 'Merge', 'side')
+  assert.equal(JSON.parse(run('--json', '--all-parents')).disclosed, 0)
+})
+
+test('backfilling a second agent preserves the first agent on the same role and model', (t) => {
+  const { git, run } = fixture(t)
+  const first = '{"role":"review","harness":"editor","model":"m","agent":"One"}'
+  git('commit', '--allow-empty', '-m', 'Example', '-m', 'AI-Credit: ' + first)
+  const target = git('rev-parse', 'HEAD').trim()
+  git(
+    'commit',
+    '--allow-empty',
+    '-m',
+    'Additional reviewer',
+    '-m',
+    'AI-Credit-for: ' + target + ' ' + first.replace('One', 'Two'),
+  )
+  const summary = JSON.parse(run('--json'))
+  assert.deepEqual(summary.agents, { One: 1, Two: 1 })
+  assert.equal(summary.participations, 2)
+  assert.equal(summary.disclosed, 1)
+})
+
+test('the squash comparison detects a dropped historical credit', (t) => {
+  const { dir, git } = fixture(t)
+  git('commit', '--allow-empty', '-m', 'Root')
+  const sha = git('rev-parse', 'HEAD').trim()
+  const body = readFileSync(new URL('../examples/squash/reviewed.txt', import.meta.url), 'utf8')
+  const review =
+    'AI-Credit-for: ' + sha + ' {"role":"review","agent":"Three","harness":"editor","model":"m"}'
+  writeFileSync(join(dir, 'before.txt'), body + review + '\n')
+  writeFileSync(join(dir, 'after.txt'), body)
+  const comparison = fileURLToPath(new URL('../examples/squash/compare.mjs', import.meta.url))
+  const compare = (other) =>
+    spawnSync(process.execPath, [comparison, 'before.txt', other], { cwd: dir, encoding: 'utf8' })
+  assert.equal(compare('before.txt').status, 0)
+  const dropped = compare('after.txt')
+  assert.equal(dropped.status, 1)
+  assert.match(dropped.stderr, /Missing/)
+})

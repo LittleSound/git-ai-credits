@@ -41,11 +41,11 @@ git-ai-credits --blame --no-open
 
 ## Read the report
 
-- **Sankey diagram**. Each path links a Git author, a harness and a model. Node heights and ribbon widths use one linear scale. Select either to inspect the source commits.
-- **Rankings**. Each author, harness or model gets one count per commit. A commit can credit more than one entry. The percentages can sum to more than 100%.
+- **Sankey diagram**. Each path links a Git author, a harness and a model. When the history includes named agents, switch the first column to agent names. Node heights and ribbon widths use one linear scale. Select either to inspect the source commits.
+- **Rankings**. Each author, agent, harness or model gets one count per commit. A commit can credit more than one entry. The percentages can sum to more than 100%.
 - **All authors**. Each bar counts commits by Git author display name, including bots. The green segment counts commits with AI disclosures. Names can collide or change.
 - **Evidence**. Filter by month or role. Search by author, tool, model, subject or SHA. Open a commit to inspect its attribution excerpts. Links support GitHub, GitLab and Bitbucket Cloud.
-- **Surviving lines**. With `--blame`, Git traces selected source files at the chosen revision with `-w` and the same parent policy. The count includes comments and blank lines. The report excludes common generated files, build directories and dependency trees. It counts only lines last changed by commits in the selected history. Message-only disclosures do not contribute to the AI-linked line count.
+- **Surviving lines**. With `--blame`, Git traces selected source files at the chosen revision with `-w` and the same parent policy. The count includes comments and blank lines. The report excludes common generated files, build directories and dependency trees. It counts only lines last changed by commits in the selected history. The implementation metric includes only commits with an explicit implementation or fix credit. A review or unspecified role alone contributes no lines.
 
 An AI disclosure describes participation in a commit. It cannot establish who wrote each line. Missing disclosures, shallow history and squash merges can hide contributions. The CLI does not infer authorship from code style or read external PR reviews.
 
@@ -59,8 +59,15 @@ Assisted-by: editor:model-a
 AI-Credit: {"role":"implementation","harness":"editor","model":"model-a","agent":"Mochi"}
 ```
 
-The v0.1.0 report reads the `Assisted-by` summary. It cannot show agent names or roles from `AI-Credit` yet.
-Keep both lines together in the final commit. Review-only summaries can enter the v0.1.0 AI-linked line count.
+The report reads Draft 1 records and ignores matching summary duplicates. Keep both lines for tools that read only `Assisted-by`.
+Use the agent selector in either chart, search for a name, or filter by role.
+The JSON summary includes `agents` and `namedAgent`, the number of commits with a named agent.
+The report uses a unique matching Draft 1 spelling for older model labels. Ambiguous IDs remain separate.
+The CLI reads disclosures already in Git. It does not fetch PRs or modify merge messages.
+
+To add missing credits to published work, use [`AI-Credit-for`](SPEC.md#add-missing-credits-to-published-work).
+The report links the original commit to the later disclosure. The JSON field `backfilled` counts original commits with additional records.
+Both commits must appear in the selected history.
 
 ### Formats the report reads today
 

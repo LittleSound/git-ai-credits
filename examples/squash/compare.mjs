@@ -12,7 +12,7 @@ function disclosures(file) {
       .trimEnd()
       .split(/\n[ \t]*\n/)
       .at(-1) ?? ''
-  if (/^(AI-Credit|Assisted-by):.*\n[ \t]/im.test(block)) {
+  if (/^(AI-Credit(?:-for)?|Assisted-by):.*\n[ \t]/im.test(block)) {
     throw new Error(`${file} contains a wrapped disclosure`)
   }
   const parsed = execFileSync('git', ['interpret-trailers', '--parse', '--no-divider'], {
@@ -23,19 +23,26 @@ function disclosures(file) {
   const summaries = new Set()
   const derived = new Set()
   for (const line of parsed.split('\n')) {
-    const match = /^(AI-Credit|Assisted-by):\s*(.*)$/i.exec(line)
+    const match = /^(AI-Credit(?:-for)?|Assisted-by):\s*(.*)$/i.exec(line)
     if (!match) continue
     const [, key, value] = match
     if (key.toLowerCase() === 'assisted-by') {
       summaries.add(value)
       continue
     }
-    const record = JSON.parse(value)
+    const prior = key.toLowerCase() === 'ai-credit-for'
+    const target = prior ? /^([a-f0-9]{40}|[a-f0-9]{64})\s+/i.exec(value) : null
+    if (prior && !target) throw new Error(`${file} has an invalid AI-Credit-for target`)
+    const record = JSON.parse(target ? value.slice(target[0].length) : value)
     if (Object.keys(record).sort().join(',') !== 'agent,harness,model,role') {
       throw new Error(`${file} has invalid AI-Credit fields`)
     }
     const { role, harness, model, agent } = record
     const fields = [role, harness, model, agent]
+    if (target) {
+      records.add(JSON.stringify([target[1].toLowerCase(), ...fields]))
+      continue
+    }
     records.add(JSON.stringify(fields))
     const shortModel = model && !/\s/.test(model) ? model : 'unknown'
     derived.add(`${harness ?? 'unknown'}:${shortModel}`)
