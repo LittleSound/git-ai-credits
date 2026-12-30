@@ -215,3 +215,100 @@ test('the squash comparison detects a dropped historical credit', (t) => {
   assert.equal(dropped.status, 1)
   assert.match(dropped.stderr, /Missing/)
 })
+
+test('inspects line ranges with exact source, history, roles and dirty buffers', async (t) => {
+  const { dir, git, run } = fixture(t)
+  const old = 'old file.js'
+  const file = '目录/a [x].js'
+  writeFileSync(join(dir, old), 'const a = 1\nconst b = 2\nconst c = 3\nconst d = 4\n')
+  git('add', '.')
+  git('commit', '-m', 'First', '-m', 'Assisted-by: editor:m1')
+  const first = git('rev-parse', 'HEAD').trim()
+  mkdirSync(join(dir, '目录'))
+  git('mv', old, file)
+  writeFileSync(join(dir, file), 'const a = 1\nconst b = 5\nconst c = 3\nconst d = 4\n')
+  git(
+    'commit',
+    '-am',
+    'Second',
+    '-m',
+    'AI-Credit: {"role":"review","agent":"Orbit","model":"m2","harness":"editor"}',
+  )
+  const second = git('rev-parse', 'HEAD').trim()
+  const result = JSON.parse(run('--file', file, '--lines', '2-3', '--json'))
+  assert.deepEqual(
+    result.lines.map((l) => l.text),
+    ['const b = 5', 'const c = 3'],
+  )
+  assert.deepEqual(
+    result.lines.map((l) => l.commit),
+    [second, first],
+  )
+  assert.equal(result.commits[second].p[0][3], 'Orbit')
+  assert.equal(result.commits[first].p[0][1], 'm1')
+  assert.equal(
+    JSON.parse(run('--file', old, '--lines', '2', '--ref', first, '--json')).lines[0].text,
+    'const b = 2',
+  )
+  assert.throws(() => run('--file', file, '--lines', '4-8', '--json'), /range/i)
+  assert.throws(() => run('--lines', '1-3', '--json'), /--file/)
+  assert.throws(() => run('--file', '../outside', '--json'), /path|track/i)
+  run('--file', file, '--lines', '2', '-o', 'focus.html')
+  const html = readFileSync(join(dir, 'focus.html'), 'utf8')
+  assert.match(html, /const b = 5/)
+  assert.match(html, /const b = 2/)
+  const { Inspector } = await import('../lib/inspect.js')
+  const repo = await Inspector.open(dir)
+  const focus = await repo.file(file, 'inserted\nconst a = 1\nconst b = 5\nconst c = 3\nconst d = 4\n')
+  assert.equal(focus.spans[0].hash, '')
+  assert.equal(focus.spans[1].hash, first)
+  const history = await repo.history(file, 2, 2)
+  assert.equal(history[0].hash, second)
+  assert.equal(history[0].before, old)
+  assert.equal(history[0].after, file)
+  assert.match(await repo.blob(second + '^', history[0].before), /const b = 2/)
+  assert.match(history[0].patch, /-const b = 2/)
+  assert.ok(history.some((item) => item.hash === first))
+  assert.deepEqual(await repo.changes(second), [file])
+})
+
+test('refuses binary blobs and keeps untracked files out of the explorer', async (t) => {
+  const { dir, git } = fixture(t)
+  writeFileSync(join(dir, 'binary'), Buffer.from([1, 0, 2]))
+  git('add', '.')
+  git('commit', '-m', 'Binary')
+  writeFileSync(join(dir, 'untracked'), 'local only')
+  const { Inspector } = await import('../lib/inspect.js')
+  const repo = await Inspector.open(dir)
+  assert.deepEqual(repo.files, ['binary'])
+  await assert.rejects(repo.file('untracked'), /tracked/)
+  await assert.rejects(repo.file('binary'), /Binary/)
+})
+
+test('serves only tracked snapshots and validates file and history requests', async (t) => {
+  const { dir, git } = fixture(t)
+  writeFileSync(join(dir, 'a.js'), 'hello\n')
+  git('add', '.')
+  git('commit', '-m', 'First')
+  const { Inspector } = await import('../lib/inspect.js')
+  const { serve } = await import('../lib/server.js')
+  const repo = await Inspector.open(dir)
+  const { server, url } = await serve(repo, '<title>Example</title>')
+  t.after(() => {
+    server.closeAllConnections()
+    server.close()
+  })
+  writeFileSync(join(dir, 'a.js'), 'second\n')
+  git('commit', '-am', 'Second')
+  const get = (path, options = {}) => fetch(url + path, options)
+  assert.equal((await fetch(new URL('/file?path=a.js', url))).status, 403)
+  assert.equal((await get('file?path=a.js', { headers: { origin: 'https://example.com' } })).status, 403)
+  assert.equal((await get('file?path=../outside')).status, 400)
+  assert.equal((await get('history?path=a.js&lines=-1')).status, 400)
+  assert.equal((await get('changes?hash=HEAD')).status, 400)
+  assert.equal((await get('file?path=a.js', { method: 'POST' })).status, 403)
+  const file = await (await get('file?path=a.js')).json()
+  assert.deepEqual(file.lines, ['hello'])
+  const history = await (await get('history?path=a.js&lines=1')).json()
+  assert.equal(history[0].hash, repo.sha)
+})

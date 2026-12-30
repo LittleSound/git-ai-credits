@@ -1,6 +1,6 @@
 'use strict'
 const $ = (id) => document.getElementById(id),
-  { rows, meta } = JSON.parse($('data').textContent)
+  { rows, meta, explorer } = JSON.parse($('data').textContent)
 const esc = (s) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -280,6 +280,13 @@ function show(r) {
         r.f.map(([n, k]) => n + '　' + esc(k)).join('\n') +
         '</pre></details>'
       : '')
+  if (explorer?.live) {
+    const files = document.createElement('button')
+    files.className = 'browse-change'
+    files.textContent = '查看改动文件 →'
+    files.onclick = () => browserView.changed(r.h)
+    $('detail').append(files)
+  }
 }
 function reset() {
   scope = rows.filter((r) => r.d.startsWith($('period').value))
@@ -341,22 +348,29 @@ $('samples').innerHTML =
     )
     .join('') +
   '</div>'
+const browserView = setupExplorer(explorer)
 function view() {
   const samples = location.hash === '#samples'
+  const code = location.hash.startsWith('#code')
+  $('workspace').hidden = !code
+  $('browse').classList.toggle('on', code)
   $('samples').hidden = !samples
-  $('atlas').hidden = samples
-  $('time').style.display = samples ? 'none' : 'flex'
+  $('atlas').hidden = samples || code
+  $('time').style.display = samples || code ? 'none' : 'flex'
   $('examples').classList.toggle('on', samples)
-  $('viz').classList.toggle('on', !samples)
-  if (!samples) {
+  $('viz').classList.toggle('on', !samples && !code)
+  if (code) browserView.open()
+  if (!samples && !code) {
     plot()
     records()
   }
 }
 $('examples').onclick = () => (location.hash = 'samples')
+$('browse').onclick = () => browserView.resume()
 $('viz').onclick = () => (location.hash = 'atlas')
 window.onhashchange = view
 window.onresize = () => {
+  if (!$('workspace').hidden) browserView.resize()
   if (!$('atlas').hidden) {
     plot()
     records()

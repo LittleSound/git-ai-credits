@@ -3,7 +3,7 @@
   <meta charset="utf-8" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"
   />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Git AI Credits</title>
@@ -18,8 +18,8 @@
     </svg>
     <strong>Git AI Credits</strong>
     <nav>
-      <button id="viz" class="on">协作图谱</button><button id="examples">写法样本</button
-      ><button id="about">统计口径</button>
+      <button id="viz" class="on">协作图谱</button><button id="browse">代码</button
+      ><button id="examples">写法样本</button><button id="about">统计口径</button>
     </nav>
   </header>
   <main>
@@ -37,6 +37,51 @@
     </div>
     <p id="scopeInfo"></p>
     <section id="samples" hidden></section>
+    <dialog id="picker">
+      <div class="flex">
+        <h2 id="pickTitle">仓库文件</h2>
+        <button id="closeFiles">关闭 ×</button>
+      </div>
+      <input id="fileQuery" type="search" aria-label="搜索文件" placeholder="输入文件名或路径…" />
+      <div id="paths"></div>
+    </dialog>
+    <section id="workspace" hidden>
+      <div class="codebar">
+        <button id="choose" title="搜索文件 (Ctrl 或 ⌘ + P)">⌕　打开文件</button>
+        <code id="filename"></code>
+        <input
+          id="findCode"
+          type="search"
+          placeholder="查找代码"
+          aria-label="查找代码，回车下一个，Shift 回车上一个"
+        />
+        <small id="findCount" aria-live="polite"></small>
+        <input id="lineRange" aria-label="跳转行号或范围" placeholder="行号或 8-20" />
+        <button id="annotations" aria-pressed="true">行署名</button>
+      </div>
+
+      <div id="codeEmpty"></div>
+      <div id="reader" hidden>
+        <section class="editor">
+          <div id="source" tabindex="0" aria-label="源代码，按住 Shift 连选多行">
+            <div id="virtual"></div>
+          </div>
+          <div class="codefoot">
+            <span id="fileSize"></span><span>Shift 连选 · ↑ ↓ 移动 · 输入行号跳转</span>
+          </div>
+        </section>
+        <aside id="lineInspector">
+          <div class="flex">
+            <h2 id="lineTitle"></h2>
+            <button id="copyLines">复制代码</button>
+          </div>
+          <div id="attribution"></div>
+          <h3>变更历史</h3>
+          <div id="patches"></div>
+        </aside>
+      </div>
+      <div id="lineTip" hidden></div>
+    </section>
     <section id="atlas">
       <div class="metrics" id="stats"></div>
       <section id="flow">
@@ -86,7 +131,10 @@
         </div>
       </section>
     </section>
-    <footer>按 Git 提交日期统计。离线报告包含提交标题、署名和归因摘录，分享前请检查内容。</footer>
+    <footer>
+      按 Git
+      提交日期统计。署名描述提交中的参与情况，无法证明某行由谁生成。文件报告含源码和变更记录，分享前请检查内容。
+    </footer>
   </main>
   <dialog id="info">
     <div class="flex">
@@ -135,6 +183,7 @@
   <script type="module">
     @@selection@@
     @@graph@@
+    @@code@@
     @@app@@
   </script>
 </html>

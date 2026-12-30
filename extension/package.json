@@ -1,0 +1,132 @@
+{
+  "name": "git-ai-credits",
+  "displayName": "Git AI Credits",
+  "description": "Inspect Git authors, AI agents, models, review roles and line history directly in the editor.",
+  "publisher": "LittleSound",
+  "version": "0.3.0",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LittleSound/git-ai-credits.git"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.cjs",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitAiCredits.inspect",
+        "category": "Git AI Credits",
+        "title": "Inspect Line or Selection",
+        "icon": "$(inspect)"
+      },
+      {
+        "command": "gitAiCredits.toggle",
+        "category": "Git AI Credits",
+        "title": "Toggle File Annotations",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "gitAiCredits.history",
+        "category": "Git AI Credits",
+        "title": "Show Line History",
+        "icon": "$(history)"
+      },
+      {
+        "command": "gitAiCredits.compare",
+        "category": "Git AI Credits",
+        "title": "Compare with Previous Revision",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "gitAiCredits.copy",
+        "category": "Git AI Credits",
+        "title": "Copy Commit ID",
+        "icon": "$(copy)"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "gitAiCredits.menu",
+        "label": "Git AI Credits"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "gitAiCredits.menu",
+          "when": "resourceScheme == file",
+          "group": "navigation@7"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "gitAiCredits.toggle",
+          "when": "resourceScheme == file",
+          "group": "navigation@90"
+        }
+      ],
+      "gitAiCredits.menu": [
+        {
+          "command": "gitAiCredits.inspect",
+          "group": "1@1"
+        },
+        {
+          "command": "gitAiCredits.history",
+          "group": "1@2"
+        },
+        {
+          "command": "gitAiCredits.compare",
+          "group": "1@3"
+        },
+        {
+          "command": "gitAiCredits.copy",
+          "group": "1@4"
+        },
+        {
+          "command": "gitAiCredits.toggle",
+          "group": "2@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Git AI Credits",
+      "properties": {
+        "gitAiCredits.currentLine": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Git author and AI credits after the current line."
+        },
+        "gitAiCredits.fileAnnotations": {
+          "type": "boolean",
+          "default": false,
+          "description": "Annotate all visible lines when opening a file."
+        },
+        "gitAiCredits.allParents": {
+          "type": "boolean",
+          "default": false,
+          "description": "Follow merged branches instead of the first parent."
+        }
+      }
+    }
+  }
+}

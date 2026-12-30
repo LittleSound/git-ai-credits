@@ -1,6 +1,7 @@
 # Git AI Credits
 
-Explore who contributed to a Git repository and which AI tools and models they credited. The CLI reads local commits and builds one interactive HTML file. The report UI is in Simplified Chinese.
+Explore Git authors, AI agents, tools and models in an interactive report or directly in [VS Code](extension/README.md).
+Inspect a file, select lines and compare changes. The report UI is in Simplified Chinese.
 
 ## Run
 
@@ -10,7 +11,8 @@ Use Node.js 20.11 or later, npm, and Git. In a local repository, run
 npx --yes github:LittleSound/git-ai-credits
 ```
 
-In an interactive terminal the command opens your browser. It prints the file path in all HTML modes. No server runs in the background.
+In an interactive terminal the command opens a local viewer. Press Ctrl+C to stop it.
+To export one offline HTML file instead, use `--output report.html`.
 
 To install once and run offline, use
 
@@ -35,9 +37,48 @@ git-ai-credits --blame --no-open
 | `--all-parents` | Walk all reachable commits. The default follows only the first parent of each merge. |
 | `--since <date>`, `--limit <n>` | Restrict the history with Git date and count filters. |
 | `--blame` | Trace surviving source lines. This can be slow. It requires local trees and file contents. |
-| `--json` | Write a machine-readable summary instead of an HTML report. It excludes commit subjects and author names. |
+| `--file <path>` | Open a tracked file at the selected revision. Prefer a repository-relative path. |
+| `--lines <range>` | Select one line or an inclusive range in that file, starting at 1. |
+| `--serve` | Start the interactive viewer even when stdout is redirected. Use `--no-open` to print the URL without launching a browser. |
+| `--json` | Print aggregate counts. With `--file`, include the selected source lines, original paths and commit details instead. |
 | `-o, --output <file>` | Write a new file at this path. An existing file is never overwritten. |
 | `--no-open`, `--open` | Suppress or request browser launch. Specifying an output path suppresses launch by default. |
+
+## Inspect code
+
+```sh
+npx --yes github:LittleSound/git-ai-credits --file src/index.ts --lines 12-35
+git-ai-credits --ref origin/main --file src/index.ts --lines 12 --json
+git-ai-credits --file src/index.ts --lines 12-35 -o selection.html
+```
+
+1. Open **代码** and search by path. Use Ctrl+P or Cmd+P to switch files.
+2. Hover over a line to see its last change. Click it, then Shift-click another line to select a range.
+3. Enter a range in the toolbar or use Shift with the arrow keys. Ctrl+F or Cmd+F searches file contents.
+4. Read the line counts by commit. Expand a change to see the patch for that range.
+5. From a commit in the overview, choose **查看改动文件** to browse its paths that still exist at this revision.
+
+The browser reads tracked blobs at a fixed revision. Restart the viewer after pulling changes.
+It uses [Git blame](https://git-scm.com/docs/git-blame) with whitespace ignored. Range history uses Git log -L and shows up to 40 changes.
+History can include changes outside the overview filters. Such commits have no attribution details in the filtered report.
+Text previews support up to 2 MiB and 50,000 lines.
+
+An offline file report contains the entire named file and the initial selection's patch history.
+Select other lines offline to inspect attribution. Use the live viewer for other files and new patches.
+
+## VS Code
+
+Open a trusted repository and run **Git AI Credits: Toggle File Annotations** from the Command Palette.
+Hover over a tracked line, select code and click the status bar, or open the **Git AI Credits** editor context menu.
+Compare revisions in the native diff editor. The extension accounts for unsaved edits and marks new lines as uncommitted.
+See the [extension guide](extension/README.md) for commands and settings.
+
+To build and install a VSIX from this checkout, run the following commands from the root.
+
+```sh
+pnpm run package:vscode
+code --install-extension git-ai-credits-0.3.0.vsix
+```
 
 ## Read the report
 
@@ -93,7 +134,10 @@ Matching fields above count as one participation. The parser also reads Agent se
 
 npm downloads the package and dependencies on first use. The analyzer reads local history without a fetch or checkout. Refresh remote-tracking refs yourself before analysis if needed. A normal scan also works with bare, commit-only repositories.
 
-By default, HTML goes into the system temporary directory. Delete old reports when you no longer need them. Use `--json` for batch runs that need no HTML. HTML embeds names, subjects, excerpts and, with blame, example file paths. Inspect it before sharing. Only the report needs a browser. No report data goes to a hosted service.
+The interactive viewer listens on loopback at a random private URL. Keep that URL private and stop the viewer with Ctrl+C.
+No report data goes to a hosted service. Fetch dependencies first if you need to work offline.
+Without an output path, static exports go into the system temporary directory. Delete old reports when you no longer need them.
+HTML embeds names, subjects and excerpts. File reports and file JSON contain source code. Inspect exports before sharing.
 
 ## Development
 
