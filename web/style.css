@@ -1,0 +1,901 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #0a0c11;
+  color: #f2f5fc;
+  font:
+    14px 'DM Sans Variant',
+    'DM Sans',
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  --dim: #a1a8bc;
+  --mint: #78f1d4;
+  --bg: #141720;
+  --edge: #232735;
+  color-scheme: dark;
+}
+main,
+header {
+  width: min(1440px, 94%);
+  margin: auto;
+}
+header,
+.flex,
+.row,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+header {
+  height: 70px;
+  gap: 12px;
+  border-bottom: 1px solid var(--edge);
+}
+header strong {
+  font-size: 20px;
+  letter-spacing: -0.8px;
+}
+header svg {
+  width: 34px;
+}
+nav {
+  margin-left: auto;
+  gap: 4px;
+}
+button,
+input,
+select {
+  font: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+button:hover,
+select:hover,
+a:hover {
+  color: white;
+  background: #222937;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+button.on {
+  background: #213634;
+  color: var(--mint);
+}
+a {
+  color: var(--mint);
+  text-decoration: none;
+  border-radius: 5px;
+}
+code,
+pre,
+.num {
+  font-family: 'Maple Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+code,
+.num {
+  font-size: 12px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 620;
+  letter-spacing: -1.3px;
+}
+h1 span {
+  color: var(--dim);
+  font-weight: 400;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 570;
+}
+p {
+  color: var(--dim);
+  line-height: 1.65;
+}
+small {
+  color: var(--dim);
+  font-size: 12px;
+}
+.flex {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.title {
+  margin: 22px 0 20px;
+}
+select,
+input,
+.chip {
+  background: var(--bg);
+  font-size: 13px;
+  padding: 9px 12px;
+}
+.chip {
+  border-radius: 10px;
+  color: #bfcbdb;
+}
+input {
+  cursor: text;
+  width: 240px;
+  max-width: 100%;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 24px;
+  margin: 0 0 20px;
+}
+.metric {
+  padding: 0;
+  text-align: left;
+  border-radius: 0;
+}
+.metric b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(25px, 2.6vw, 38px);
+  letter-spacing: -1.15px;
+  font-weight: 530;
+  line-height: 1.28;
+}
+.metric div {
+  font-size: 13px;
+  color: #c6cee0;
+}
+.metric small {
+  margin-left: 8px;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+#flow {
+  background:
+    radial-gradient(ellipse at 42% 25%, #16253670, transparent 61%),
+    linear-gradient(125deg, #111520, #10121b);
+  padding: 18px 22px 15px;
+  border-radius: 21px;
+  overflow: hidden;
+}
+
+#hint {
+  font-size: 12px;
+  color: #aeb8ce;
+  min-height: 22px;
+}
+.mint {
+  color: var(--mint);
+}
+#trend {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  width: 200px;
+  height: 34px;
+}
+#trend button {
+  flex: 1;
+  min-width: 1px;
+  padding: 0;
+  background: #424b66;
+  border-radius: 3px;
+  min-height: 4px;
+}
+#trend button:hover,
+#trend button.on {
+  outline: 1px solid white;
+  outline-offset: 2px;
+}
+#list {
+  margin: 20px 0;
+}
+.toolbar {
+  margin-bottom: 14px;
+}
+.toolbar button {
+  color: #b7c1d3;
+  font-size: 13px;
+  padding: 8px 11px;
+}
+.toolbar .on {
+  color: var(--mint);
+}
+.toolbar .row {
+  gap: 4px;
+}
+.log {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 20px;
+}
+#items {
+  max-height: 425px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid #191e28;
+}
+.item.active {
+  background: #19222e;
+}
+.item.active code {
+  color: var(--mint);
+}
+.item .sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.item .row {
+  font-size: 12px;
+  color: #b3bdd0;
+  gap: 9px;
+}
+.dot {
+  height: 7px;
+  width: 7px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--t);
+}
+.push {
+  margin-left: auto;
+}
+#detail {
+  padding: 19px 22px;
+  border-radius: 16px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+#detail h2 {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 9px 0;
+}
+#detail p {
+  font-size: 13px;
+}
+pre {
+  font-size: 12px;
+  background: #0c0e15;
+  color: #d6dbeb;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  line-height: 1.7;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+.roles {
+  margin: 15px 0;
+}
+.role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  padding: 6px 0;
+}
+.role code {
+  color: #ccd7e6;
+}
+.role b {
+  font-weight: 540;
+}
+.role span {
+  color: var(--mint);
+  font-size: 12px;
+  margin-left: auto;
+}
+footer {
+  margin: 18px 0 36px;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.7;
+}
+dialog {
+  width: min(600px, 92%);
+  border: 0;
+  background: #181c26;
+  border-radius: 22px;
+  color: #edf3ff;
+  padding: 25px;
+  box-shadow: 0 16px 80px #0008;
+}
+dialog::backdrop {
+  background: #03050bbf;
+}
+dialog p {
+  margin: 12px 0;
+  font-size: 14px;
+  color: #c6cee0;
+}
+#samples h2 {
+  margin: 16px 0 10px;
+}
+.samples {
+  columns: 2 400px;
+  column-gap: 18px;
+}
+.sample {
+  display: block;
+  break-inside: avoid;
+  padding: 15px 17px;
+  background: var(--bg);
+  border-radius: 15px;
+  margin-bottom: 14px;
+}
+.sample pre {
+  margin-bottom: 0;
+}
+.sample strong {
+  font-weight: 540;
+}
+.empty {
+  text-align: center;
+  padding: 45px 0;
+}
+.intro {
+  margin-bottom: 20px;
+}
+#clear {
+  color: var(--mint);
+  font-size: 12px;
+  padding: 3px 10px;
+}
+.flowhead {
+  margin-bottom: 10px;
+}
+.flowhead small {
+  margin-left: 9px;
+}
+.flowhead select {
+  background: #212839;
+}
+@media (max-width: 970px) {
+  .metrics {
+    gap: 10px;
+  }
+  .metrics small {
+    display: block;
+    margin: 3px 0 0;
+  }
+  .log {
+    gap: 12px;
+  }
+  #trend {
+    display: none;
+  }
+  .title {
+    margin: 16px 0;
+  }
+  .log {
+    grid-template-columns: 1fr;
+  }
+  #items {
+    max-height: 290px;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    height: 56px;
+    gap: 5px;
+  }
+  header strong {
+    font-size: 16px;
+  }
+  header svg {
+    width: 24px;
+  }
+  nav button {
+    padding: 7px 6px;
+    font-size: 12px;
+  }
+  .metrics {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .metric b {
+    font-size: 24px;
+  }
+  .metric small {
+    font-size: 11px;
+  }
+  .metric div {
+    font-size: 12px;
+  }
+  .title {
+    gap: 8px;
+  }
+  .title .row {
+    gap: 6px;
+  }
+  #flow {
+    padding: 11px 7px;
+    border-radius: 14px;
+  }
+  .flowhead {
+    padding: 3px 5px;
+    gap: 4px;
+  }
+  .flowhead h2 {
+    font-size: 14px;
+  }
+  .flowhead small {
+    font-size: 11px;
+  }
+  .flowhead select {
+    padding: 6px;
+    font-size: 11px;
+  }
+  #hint {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .toolbar {
+    gap: 8px;
+  }
+  .toolbar button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .toolbar input {
+    width: 100%;
+  }
+  .log {
+    display: flex;
+    flex-direction: column;
+  }
+  #detail {
+    padding: 14px;
+  }
+  #items {
+    max-height: 224px;
+  }
+  .item {
+    padding: 9px;
+  }
+  .chip {
+    padding: 6px 8px;
+  }
+  #period {
+    font-size: 12px;
+  }
+}
+#plot {
+  height: auto;
+  position: relative;
+  isolation: isolate;
+}
+#plot.flow {
+  height: clamp(424px, 51vh, 550px);
+}
+#plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#plot svg path.band {
+  cursor: pointer;
+}
+#plot svg path.light {
+  pointer-events: none;
+}
+#plot .axis {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 0;
+  letter-spacing: 1.4px;
+  font-size: 11px;
+  color: #a8b6cc;
+  font-weight: 600;
+  height: 25px;
+}
+#plot .node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  transform: translateY(-50%);
+  font-size: 13px;
+  line-height: 17px;
+  border-radius: 6px;
+  text-align: left;
+  padding: 0 12px;
+  color: #e3e9fc;
+  min-height: 26px;
+}
+#plot .node.harness {
+  color: var(--t);
+  font-weight: 600;
+}
+#plot .node .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#plot .node i {
+  display: block;
+  position: absolute;
+  width: 6px;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--t);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--t) 32%, transparent);
+}
+#plot .node:not(.harness).start {
+  padding-left: 2px;
+}
+#plot .node.end {
+  padding-right: 2px;
+}
+#plot .node.end i,
+#plot .node.harness i:first-child {
+  right: auto;
+  left: 0;
+}
+#plot .node.harness:before {
+  content: '';
+  position: absolute;
+  inset: 0 6px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--t) 7%, transparent);
+}
+#plot .node code {
+  display: block;
+  font-size: 13px;
+  color: #fff;
+  text-align: right;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+#plot .node.chosen {
+  background: #2a3545;
+}
+#plot .out {
+  opacity: 0.36;
+}
+#plot .node:hover {
+  background: #242d3b;
+}
+#plot .node.other {
+  color: #b1bdd4;
+}
+#hint {
+  margin: 10px 0 0;
+  line-height: 19px;
+}
+.tabset {
+  display: flex;
+  gap: 2px;
+  background: #0b0e15;
+  padding: 3px;
+  border-radius: 11px;
+}
+.tabset button {
+  padding: 6px 13px;
+  color: #b7bfd1;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.tabset button.on {
+  background: #2a3444;
+  color: white;
+}
+#plot.rankings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 4vw, 70px);
+  margin-top: 19px;
+}
+.rankcolumn {
+  min-width: 0;
+}
+.rankheading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #bac7de;
+  margin-bottom: 10px;
+  padding: 0 6px;
+}
+.rankrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 10px;
+  padding: 7px 6px 9px;
+  width: 100%;
+  font-size: 13px;
+  border-radius: 6px;
+  text-align: left;
+}
+.rankrow .tag {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rankrow code {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.rankrow code em {
+  display: inline-block;
+  min-width: 61px;
+  text-align: right;
+  font-size: 11px;
+  color: #9eafc6;
+  font-style: normal;
+}
+.rankrow .rail {
+  display: block;
+  grid-column: 1/-1;
+  position: relative;
+  height: 9px;
+  background: #242c3b;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.rankrow .bar {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t) 70%, #0b0f16), var(--t));
+  position: relative;
+}
+.rankrow .share {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: white;
+  opacity: 0.6;
+}
+.rankrow.chosen {
+  background: #232e3d;
+}
+.more {
+  font-size: 12px;
+  color: var(--mint);
+  padding: 8px 6px;
+  margin-top: 4px;
+}
+#flow .flowhead {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#flow .flowhead h2 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#flow .flowhead h2 small {
+  margin: 0;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+#flow .flowhead select {
+  font-size: 13px;
+}
+#flow .flowhead .row {
+  gap: 6px;
+}
+#trend button {
+  min-height: 0;
+}
+#guide {
+  color: #a8b6cc;
+  font-size: 12px;
+  line-height: 18px;
+  margin-bottom: 9px;
+}
+#guide b {
+  color: #dce7f8;
+  font-weight: 530;
+}
+@media (max-width: 1020px) {
+  #plot .node {
+    font-size: 12px;
+    line-height: 15px;
+    padding: 0 9px;
+    gap: 3px;
+  }
+  #plot .node code {
+    font-size: 11px;
+  }
+  #plot .node .name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #plot .node i {
+    width: 4px;
+  }
+}
+@media (max-width: 770px) {
+  #plot.rankings {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  #plot .node {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 1px;
+    font-size: 11px;
+    line-height: 13px;
+    min-height: 30px;
+    padding: 0 5px;
+  }
+  #plot .node code {
+    font-size: 10px;
+    line-height: 12px;
+  }
+  #plot .node .name {
+    max-width: 100%;
+    line-height: 13px;
+  }
+  #plot .node i {
+    width: 3px;
+  }
+  #plot .axis {
+    letter-spacing: 0.5px;
+    font-size: 10px;
+  }
+  #plot.flow {
+    height: 525px;
+  }
+  #flow .tabset button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  #flow .flowhead select {
+    font-size: 12px;
+  }
+  #flow .flowhead {
+    margin: 0 0 8px;
+  }
+  #flow .flowhead .row {
+    flex-wrap: wrap;
+  }
+  #flow {
+    padding: 13px 10px;
+  }
+  #guide {
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 770px) {
+  #plot .node {
+    min-height: 49px;
+    padding: 0 4px;
+  }
+  #plot .node .name {
+    font-size: 10.5px;
+    line-height: 12px;
+    letter-spacing: -0.15px;
+    overflow: visible;
+  }
+  #plot .node.harness:before {
+    inset: 0 3px;
+  }
+  #plot .node.start .name,
+  #plot .node.end .name {
+    letter-spacing: -0.32px;
+  }
+  #plot.flow {
+    height: 463px;
+  }
+  #plot .node i {
+    display: block;
+  }
+}
+@media (max-width: 375px) {
+  #plot .node .name {
+    font-size: 10px;
+    letter-spacing: -0.3px;
+  }
+  #plot .node {
+    padding: 0 3px;
+  }
+}
+
+.title h1 {
+  overflow-wrap: anywhere;
+}
+.title .row {
+  min-width: 0;
+  max-width: 100%;
+}
+.chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#trend {
+  max-width: 210px;
+  overflow: hidden;
+  gap: 1px;
+}
+#trend button {
+  border-radius: 0;
+}
+#flow .allauthors {
+  display: block;
+}
+.authorbars {
+  display: grid;
+  gap: 2px 22px;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+#plot .node .name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#detail,
+.log > * {
+  min-width: 0;
+}
+#plot .node .name,
+.item .row {
+  overflow-wrap: anywhere;
+}
+#scopeInfo {
+  font-size: 12px;
+  margin: -8px 0 14px;
+}
+@media (max-width: 770px) {
+  #plot .node .name {
+    white-space: normal;
+    max-height: 34px;
+  }
+}
+@media (max-width: 480px) {
+  header strong {
+    font-size: 14px;
+  }
+  nav {
+    gap: 0;
+  }
+  header svg {
+    width: 19px;
+  }
+}

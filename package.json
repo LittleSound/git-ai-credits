@@ -1,0 +1,50 @@
+{
+  "name": "git-ai-credits",
+  "version": "0.1.0",
+  "description": "Explore AI attribution in Git history with offline Sankey diagrams and commit rankings.",
+  "type": "module",
+  "bin": {
+    "git-ai-credits": "bin/git-ai-credits.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "web"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LittleSound/git-ai-credits.git"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "git",
+    "cli",
+    "ai",
+    "attribution",
+    "sankey"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "lint": "oxlint bin lib web test",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write bin lib web test package.json tsconfig.json"
+  },
+  "dependencies": {
+    "d3": "7.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "oxlint": "1.98.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 105,
+    "trailingComma": "all"
+  }
+}

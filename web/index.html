@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Git AI Credits</title>
+  <style>
+    @@style@@;
+  </style>
+  <header>
+    <svg viewBox="0 0 40 40" fill="none" stroke-width="4" stroke-linecap="round">
+      <path d="M4 24C12 24 13 5 22 5H35" stroke="#78f1d4" />
+      <path d="M4 31C19 31 17 13 29 13H35" stroke="#9ba5ff" />
+      <path d="M7 36C25 36 23 22 32 22H35" stroke="#ff957d" />
+    </svg>
+    <strong>Git AI Credits</strong>
+    <nav>
+      <button id="viz" class="on">协作图谱</button><button id="examples">写法样本</button
+      ><button id="about">统计口径</button>
+    </nav>
+  </header>
+  <main>
+    <div class="title flex">
+      <div class="row">
+        <h1 id="repo"></h1>
+        <span class="chip" id="ref"></span><span id="head"></span>
+      </div>
+      <div class="row" id="time">
+        <div id="trend" aria-label="各月提交量，绿色为有 AI 声明的提交"></div>
+        <select id="period" aria-label="按月筛选">
+          <option value="">全部时间</option>
+        </select>
+      </div>
+    </div>
+    <p id="scopeInfo"></p>
+    <section id="samples" hidden></section>
+    <section id="atlas">
+      <div class="metrics" id="stats"></div>
+      <section id="flow">
+        <div class="flex flowhead">
+          <h2><span id="chartTitle">AI 参与记录</span><small id="summary"></small></h2>
+          <div class="row">
+            <button id="clear" hidden>清除筛选 ×</button>
+            <div class="tabset" aria-label="图表视图">
+              <button id="sankey">桑基图</button><button id="ranking">提交排行</button
+              ><button id="authors">所有作者</button>
+            </div>
+            <select id="role" aria-label="按分工筛选">
+              <option value="">所有分工</option>
+              <option value="write">实现或修复</option>
+              <option value="review">评审</option>
+              <option value="verify">验证</option>
+              <option value="design">设计</option>
+              <option value="pr">准备或交付 PR</option>
+              <option value="message">提交文案</option>
+              <option value="unspecified">分工未注明</option>
+            </select>
+          </div>
+        </div>
+        <div id="guide"></div>
+        <div id="plot"></div>
+        <div id="hint"></div>
+      </section>
+      <section id="list">
+        <div class="toolbar flex">
+          <div id="tabs" class="row"></div>
+          <input
+            id="search"
+            type="search"
+            aria-label="搜索记录"
+            placeholder="搜索作者、模型、标题或 SHA"
+          />
+        </div>
+        <div class="log">
+          <div id="items"></div>
+          <article id="detail"></article>
+        </div>
+      </section>
+    </section>
+    <footer>按 Git 提交日期统计。离线报告包含提交标题、署名和归因摘录，分享前请检查内容。</footer>
+  </main>
+  <dialog id="info">
+    <div class="flex">
+      <h2>统计口径</h2>
+      <button id="close">关闭 ×</button>
+    </div>
+    <p>
+      日期取 Git 的 %cs。图中作者取 Git Author
+      显示名，同名可能合并，别名可能分开。共同署名单列在详情中。作者可能是机器人。
+    </p>
+    <p>
+      识别 Agent
+      小节、表格、署名、工具落款及少量中英文分工句。保留同一提交里的多组工具和模型。仅在有依据时配对。未写角色就保留为未注明。按规则识别可能遗漏或误判。
+    </p>
+    <p>
+      普通 CI 账号、只提到产品名字或只有 Assume- 的记录不计入 AI。“有 AI
+      声明”包含只协助提交文案的记录。未识别到声明的提交仍可能用过 AI。未读取 PR
+      讨论、外部评审和工作日志。
+    </p>
+    <p>
+      桑基图中，一条参与记录对应同一提交的一组工具、模型与分工。多项分工合写时算一组。节点高度与流带宽度共用线性比例。颜色代表工具，较少见的值合并为其他。选择节点或流带可查询原始提交。
+    </p>
+    <p>
+      提交排行按每个名字分别去重。分母为筛选分工和月份后有匹配声明的提交数。一条提交可以有多个名字，所以同列百分比相加可能超过
+      100%。三列共用从零开始的刻度。上方概览只随月份变化。
+    </p>
+    <p id="lineInfo"></p>
+    <p id="lineMethod">
+      关联留存行按最后修改该行的主线提交分组，排除仅声明协助提交文案的记录。百分比的分母是当期所有提交在快照中留下的行。无法据此判断哪一行由
+      AI 编写。日期筛选始终回看同一快照。
+    </p>
+  </dialog>
+  <script>
+    @@d3@@
+  </script>
+  <script type="application/json" id="data">
+    @@data@@
+  </script>
+  <script type="module">
+    @@selection@@
+    @@graph@@
+    @@app@@
+  </script>
+</html>
