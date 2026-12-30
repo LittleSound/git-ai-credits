@@ -1,0 +1,8 @@
+Keep the cursor stable when a retry changes the response.
+
+Co-authored-by: Example <user@example.com>
+Assisted-by: editor:model-a
+Assisted-by: editor:model-b
+AI-Credit: {"role":"implementation","harness":"editor","model":"model-a","agent":"Mochi"}
+AI-Credit: {"role":"implementation","harness":"editor","model":"model-b","agent":"Mochi"}
+AI-Credit: {"role":"review","harness":"editor","model":"model-b","agent":"Orbit"}

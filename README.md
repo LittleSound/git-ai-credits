@@ -51,7 +51,20 @@ An AI disclosure describes participation in a commit. It cannot establish who wr
 
 ## Record credits
 
-A repeated trailer keeps each role with its tool and model. Preserve these lines in the final squash message.
+Read the [AI contribution disclosure draft](SPEC.md) and [try a squash merge locally](examples/squash/).
+The draft pairs each agent name with a harness, model and role. It covers reviews that produce no commits.
+
+```text
+Assisted-by: editor:model-a
+AI-Credit: {"role":"implementation","harness":"editor","model":"model-a","agent":"Mochi"}
+```
+
+The v0.1.0 report reads the `Assisted-by` summary. It cannot show agent names or roles from `AI-Credit` yet.
+Keep both lines together in the final commit. Review-only summaries can enter the v0.1.0 AI-linked line count.
+
+### Formats the report reads today
+
+The report can read roles from these existing trailers.
 
 ```text
 AI-Assisted-by: implementation:editor:model-a
@@ -59,7 +72,7 @@ AI-Assisted-by: validation:editor:model-b
 AI-Assisted-by: review:reviewer:model-c
 ```
 
-The parser also recognizes common forms in existing histories. For example
+The parser also reads combined disclosures in existing histories.
 
 ```text
 Assisted-by: editor:model-a
